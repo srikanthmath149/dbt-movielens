@@ -5,3 +5,5 @@ logs/
 .env
 dbt_internal_packages/
 venv/
+profiles.yml
+.user.yml
