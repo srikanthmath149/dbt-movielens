@@ -1,0 +1,207 @@
+version: 2
+models:
+  - name: dim_movie
+    columns:
+      - name: movie_id
+        tests: [unique, not_null]
+
+  - name: dim_user
+    columns:
+      - name: user_id
+        tests: [unique, not_null]
+
+  - name: dim_date
+    columns:
+      - name: date_key
+        tests: [unique, not_null]
+      - name: date_day
+        tests: [unique, not_null]
+      - name: quarter
+        tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+      - name: month
+        tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+      - name: day_of_week
+        tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 7]
+
+  - name: dim_tag
+    columns:
+      - name: tag_id
+        tests: [unique, not_null]
+      - name: tag
+        tests: [not_null]
+      - name: tag_source
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['GENOME', 'USER']
+
+  - name: dim_movie_scd2
+    columns:
+      - name: movie_version_key
+        tests: [unique, not_null]
+      - name: valid_from
+        tests: [not_null]
+
+  - name: fact_ratings
+    tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "rating >= 0.5 and rating <= 5"
+    columns:
+      - name: rating_event_key
+        tests: [unique, not_null]
+      - name: user_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_user')
+                field: user_id
+      - name: movie_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_movie')
+                field: movie_id
+      - name: date_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: rating
+        tests: [not_null]
+
+  - name: fact_tags
+    columns:
+      - name: tag_event_key
+        tests: [unique, not_null]
+      - name: user_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_user')
+                field: user_id
+      - name: movie_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_movie')
+                field: movie_id
+      - name: date_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: tag_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_tag')
+                field: tag_id
+
+  - name: fact_movie_genome
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [movie_id, tag_id]
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "relevance >= 0 and relevance <= 1"
+    columns:
+      - name: movie_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_movie')
+                field: movie_id
+      - name: tag_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_tag')
+                field: tag_id
+      - name: relevance
+        tests: [not_null]
+
+  - name: mart_movie_performance
+    columns:
+      - name: movie_id
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_movie')
+                field: movie_id
+
+  - name: mart_trending_movies
+    columns:
+      - name: movie_id
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_movie')
+                field: movie_id
+      - name: trend_status
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['NEW TREND', 'RISING', 'DECLINING', 'STABLE']
+
+  - name: mart_user_taste
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [user_id, genre]
+    columns:
+      - name: user_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_user')
+                field: user_id
+      - name: genre
+        tests: [not_null]
+
+  - name: mart_item_similarity
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [movie_a_id, movie_b_id]
+    columns:
+      - name: movie_a_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_movie')
+                field: movie_id
+      - name: movie_b_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_movie')
+                field: movie_id

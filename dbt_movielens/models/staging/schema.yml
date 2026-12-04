@@ -1,0 +1,68 @@
+version: 2
+models:
+  - name: stg_ratings
+    tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "rating >= 0.5 and rating <= 5"
+    columns:
+      - name: rating_event_key
+        tests: [unique, not_null]
+      - name: user_id
+        tests: [not_null]
+      - name: movie_id
+        tests: [not_null]
+      - name: rating
+        tests: [not_null]
+      - name: rated_at
+        tests: [not_null]
+      - name: rating_date
+        tests: [not_null]
+
+  - name: stg_tags
+    columns:
+      - name: user_id
+        tests: [not_null]
+      - name: movie_id
+        tests: [not_null]
+      - name: tag
+        tests: [not_null]
+      - name: tagged_at
+        tests: [not_null]
+      - name: tag_date
+        tests: [not_null]
+
+  - name: stg_movies
+    columns:
+      - name: movie_id
+        tests: [unique, not_null]
+      - name: title
+        tests: [not_null]
+
+  - name: stg_links
+    columns:
+      - name: movie_id
+        tests: [unique, not_null]
+
+  - name: stg_genome_tags
+    columns:
+      - name: tag_id
+        tests: [unique, not_null]
+      - name: tag
+        tests: [not_null]
+
+  - name: stg_genome_scores
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [movie_id, tag_id]
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "relevance >= 0 and relevance <= 1"
+    columns:
+      - name: movie_id
+        tests: [not_null]
+      - name: tag_id
+        tests: [not_null]
+      - name: relevance
+        tests: [not_null]

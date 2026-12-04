@@ -1,0 +1,49 @@
+
+dbt_movielens:
+  target: dev
+
+  outputs:
+
+    dev:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: MOVIELENS_DEV_ROLE
+      database: MOVIELENS_DEV_DB
+      warehouse: MOVIELENS_WH
+      schema: DEV
+      threads: 4
+
+    qa:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: MOVIELENS_QA_ROLE
+      database: MOVIELENS_QA_DB
+      warehouse: COMPUTE_WH
+      schema: QA
+      threads: 4
+
+    uat:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: MOVIELENS_UAT_ROLE
+      database: MOVIELENS_UAT_DB
+      warehouse: COMPUTE_WH
+      schema: UAT
+      threads: 4
+
+    prod:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: MOVIELENS_PROD_ROLE
+      database: MOVIELENS_PROD_DB
+      warehouse: COMPUTE_WH
+      schema: PROD
+      threads: 4

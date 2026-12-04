@@ -1,0 +1,12 @@
+version: 2
+sources:
+  - name: bronze
+    database: MOVIELENS_DEV_DB
+    schema: BRONZE
+    tables:
+      - name: raw_ratings
+      - name: raw_movies
+      - name: raw_tags
+      - name: raw_links
+      - name: raw_genome_scores
+      - name: raw_genome_tags
